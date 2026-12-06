@@ -21,6 +21,7 @@
 
 ## أحدث المقالات
 
+- [هل تكفي عشرة آلاف ساعة للإتقان؟ ما قاله إريكسون وما لم يقله](https://ishraqa.app/a/deliberate-practice-ericsson-10000-hours/): خرجت قاعدة العشرة آلاف ساعة من دراسة صغيرة على طلاب كمان في برلين، وصاحب الدراسة نفسه يقول إن الناس فهموها على غير وجهها.
 - [كيف وصلت آلاف المخطوطات إلى بلدة في قلب الصحراء؟](https://ishraqa.app/a/chinguetti-desert-book-road/): جمعت شنقيط آلاف المخطوطات لأنها كانت محطة على طريق القوافل والحجاج، لا لأنها مدينة كبيرة.
 - [يقلّد الأطفال عدوان الرسوم المتحرّكة، فهل يتعلّمون منها…](https://ishraqa.app/a/moral-desertification-ep3/): قردٌ بجلابية يتكلّم بلهجتنا، له اسمٌ وشخصية، وليس له وجهٌ يُسأل. في هذه الحلقة أقرأ ما تقوله البحوث عن تقليد الأطفال للشخصيات، ودراسةً صغيرة تجعل الأمر…
 - [هاتفٌ واحد وتغذيةٌ واحدة وأسرةٌ كاملة: كيف تتسرّب…](https://ishraqa.app/a/moral-desertification-ep2/): الخوارزمية لا تعرف أنها تخاطب أسرة. تتعلّم ممّن لمس الشاشة آخر مرة، وتقدّم ما تعلّمته لمن يأتي بعده. في هذه الحلقة أسأل: ماذا يبقى من فكرة «الغرس» حين…
@@ -35,7 +36,6 @@
 - [العلم في الصدور والأوراق خلف الحدود](https://ishraqa.app/a/knowledge-in-chests-papers-behind-borders/): نقول منذ نصف قرن إن العقول تهاجر. لكن ما يضيع فعلًا ليس الإنسان، بل الخيط الذي يربطه بما يعرف.
 - [من أين يأتي الهبوب؟ كيف تصنع عاصفةٌ مطرية جدارًا من الغبار](https://ishraqa.app/a/haboob-dust-wall-sudan-sahel/): الهبوب الذي يبتلع الأفق في السودان والساحل يبدأ بهواء بارد يهبط من سحابة رعدية، وهذا الشرح يتتبع ما يجري بين السحابة والأرض.
 - [The scholarship numbers nobody shows you, and where the…](https://ishraqa.app/a/fully-funded-scholarships-the-crowd-skips/): In one Swedish scholarship round, 5,678 Nigerians applied and 14 won, while 27 Iraqis applied and 6 won. Funded study abroad is less about finding a…
-- [Talking to an AI about your feelings: what the evidence…](https://ishraqa.app/a/talking-to-ai-about-your-feelings-evidence/): Millions of people now tell a chatbot what they cannot tell anyone else. The first trials show real but modest benefits, the risks are specific, and…
 
 ## الكتب
 
