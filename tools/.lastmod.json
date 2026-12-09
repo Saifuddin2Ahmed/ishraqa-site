@@ -352,12 +352,12 @@
 "2026-11-05"
 ],
 "https://ishraqa.app/contact/": [
-"a639369a2c22065f",
-"2026-11-05"
+"a10bedec5f58bb6c",
+"2026-12-09"
 ],
 "https://ishraqa.app/delete-account/": [
-"a928608c25831b5b",
-"2026-11-05"
+"adafe7769ee31c8c",
+"2026-12-09"
 ],
 "https://ishraqa.app/developers/": [
 "5f152887a372f5c5",
@@ -688,12 +688,12 @@
 "2026-11-05"
 ],
 "https://ishraqa.app/en/contact/": [
-"b0eaf84988a0c33b",
-"2026-11-05"
+"796ba64ccf542d92",
+"2026-12-09"
 ],
 "https://ishraqa.app/en/delete-account/": [
-"e497e670dc76050f",
-"2026-11-05"
+"05a313af8f3a297f",
+"2026-12-09"
 ],
 "https://ishraqa.app/en/developers/": [
 "26b807748ecfbf4d",
@@ -704,20 +704,24 @@
 "2026-11-05"
 ],
 "https://ishraqa.app/en/privacy/": [
-"4ef46fa2bc8f7828",
-"2026-11-05"
+"eb7be669d227ef3b",
+"2026-12-09"
 ],
 "https://ishraqa.app/en/support/": [
 "90fbf5e363cd89ef",
 "2026-11-05"
 ],
 "https://ishraqa.app/en/terms/": [
-"bb82689aea9edae4",
-"2026-11-05"
+"1084d7c116efd953",
+"2026-12-09"
 ],
 "https://ishraqa.app/en/wallpapers/": [
 "90bdebf12d98c251",
 "2026-11-05"
+],
+"https://ishraqa.app/en/writing-charter/": [
+"4c8edb8ec944b097",
+"2026-12-09"
 ],
 "https://ishraqa.app/k/": [
 "dc59a06c51ca6b81",
@@ -748,19 +752,23 @@
 "2026-11-05"
 ],
 "https://ishraqa.app/privacy/": [
-"2e3c7a9ce4d19554",
-"2026-11-05"
+"886ab3c53bbdaf85",
+"2026-12-09"
 ],
 "https://ishraqa.app/support/": [
 "6707b42e572c24db",
 "2026-11-05"
 ],
 "https://ishraqa.app/terms/": [
-"c9a689111fcdce58",
-"2026-11-05"
+"046b921b7d159206",
+"2026-12-09"
 ],
 "https://ishraqa.app/wallpapers/": [
 "3ad317ff60bdbba4",
 "2026-11-05"
+],
+"https://ishraqa.app/writing-charter/": [
+"d9d177efe623d911",
+"2026-12-09"
 ]
 }
