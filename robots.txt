@@ -11,6 +11,17 @@
 User-agent: *
 Allow: /
 
+# Search and answer agents that fetch a page when someone asks a question and cite the source
+# (they do not train models): welcome.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PetalBot
+Allow: /
+
 # AI-training crawlers: no access (Terms of Use forbid training AI models on Ishraqa content).
 User-agent: GPTBot
 Disallow: /
@@ -48,19 +59,7 @@ Disallow: /
 User-agent: omgilibot
 Disallow: /
 
-User-agent: ChatGPT-User
-Disallow: /
-
-User-agent: PerplexityBot
-Disallow: /
-
-User-agent: Perplexity-User
-Disallow: /
-
 User-agent: Claude-Web
-Disallow: /
-
-User-agent: Claude-User
 Disallow: /
 
 User-agent: ImagesiftBot
@@ -70,9 +69,6 @@ User-agent: img2dataset
 Disallow: /
 
 User-agent: Timpibot
-Disallow: /
-
-User-agent: PetalBot
 Disallow: /
 
 User-agent: FacebookBot
