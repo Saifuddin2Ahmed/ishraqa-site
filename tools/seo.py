@@ -45,8 +45,8 @@ FOUNDER_SAME_AS = ['https://saifuddin.dev/', 'https://orcid.org/0009-0007-9719-7
                    'https://otwox.com/about-us/founder', 'https://birtallab.org/about', DEV_PLAY,
                    'https://matchpiece.ai.studio/u/6X3HptD8tna8ehAkmIiEzB9QWuT2']
 
-APP_DESC = ('تطبيق بلا إعلانات للقراءة والمعرفة: حكمة أو مثل مع معناه وقصته، ومقال قصير موثّق، '
-            'وكتب تقرؤها مع نادي القرّاء جزءًا جزءًا، وتحديات قراءة بين المدن والجامعات والمدارس، ونوادي بناء للمطوّرين.')
+APP_DESC = ('تطبيق تتعلّم فيه البرمجة في نوادي المطوّرين، وتدرس اللغات،'
+            ' وتقرأ وتستمع وتتحاور مع مجتمعٍ يشاركك الشغف، وتجد المنح الدراسية والفرص.')
 
 # أبعاد صور /img/ (احتياطًا حين لا تتوفر Pillow، كما في GitHub Actions)
 IMG_DIMS = {
@@ -83,14 +83,19 @@ def app():
             'description': APP_DESC,
             'operatingSystem': ', '.join(['Android', 'Windows'] + (['iOS'] if APP_STORE else [])),
             'applicationCategory': 'EducationalApplication',
-            'applicationSubCategory': 'القراءة والمعرفة', 'inLanguage': 'ar', 'isAccessibleForFree': True,
+            'applicationSubCategory': 'التعلّم والمعرفة', 'inLanguage': 'ar', 'isAccessibleForFree': True,
             'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
             'url': SITE + '/', 'installUrl': PLAY, 'downloadUrl': stores(), 'image': SITE + '/img/icon-512.png',
             'sameAs': stores() + ['https://github.com/ishraqa-app', 'https://www.npmjs.com/package/ishraqa'],
             'screenshot': [f'{SITE}/img/{n}.webp' for n in ('home', 'club', 'club4', 'community', 'library')],
-            'featureList': ['حكمة أو مثل مع معناه وقصته', 'مقال قصير موثّق بخلاصة عملية', 'نادي القرّاء',
-                            'لقاءات وفعاليات', 'تحدي المدن والجامعات والمدارس', 'نوادي المطوّرين للمطوّرين',
-                            'مكتبة كتب مفتوحة', 'يعمل دون إنترنت', 'بلا إعلانات'],
+            'featureList': ['نوادي المطوّرين وتعلّم البرمجة',
+                            'نوادي الإنجليزية',
+                            'نوادي القراءة',
+                            'صدى: أصوات وبودكاست',
+                            'منح دراسية وفرص',
+                            'مقالات موثّقة بخلاصة عملية',
+                            'مكتبة كتب',
+                            'تحدّيات المدن والجامعات والمدارس'],
             'author': founder_ref(), 'publisher': {'@id': ORG_ID}}
 
 
@@ -436,7 +441,7 @@ def write_llms(root):
            f'- التحميل: [{APP_NAME} على Google Play]({PLAY})\n'
            f'- التحميل: [{APP_NAME} على App Store]({APP_STORE})\n'
            f'- التحميل: [{APP_NAME} على Microsoft Store]({MS_STORE_DIRECT})\n'
-           '- بلا إعلانات ولا بيع للبيانات\n'
+           '- لا بيع للبيانات\n'
            f'- المطوّر: [م. سيف الدين أحمد]({SITE}/about/)، مؤسس أوتواكس للحلول الرقمية\n'
            '- الناشر: [أوتواكس للحلول الرقمية](https://otwox.com)\n'
            '- العبارة: من ذاكرة الماضي إلى احتمالات المستقبل\n\n'
