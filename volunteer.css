@@ -1,0 +1,21 @@
+/* إشراقة · صفحة التطوع (/volunteer/ و /en/volunteer/): تكمل support.css */
+.vo-act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:34px}
+.vo-go{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:14px 36px;border-radius:999px;font:800 19px/1.4 Cairo,Tahoma,sans-serif;text-decoration:none;color:#1d0f2b;background:linear-gradient(135deg,#ffd59a,#f59e51);box-shadow:0 18px 50px rgba(245,158,81,.35);transition:transform .3s,filter .3s}
+.vo-go:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.vo-roles{padding:clamp(56px,8vw,110px) 0 0}
+.vo-roles .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.vo-role{padding:32px;border-radius:28px;background:var(--card);border:1px solid var(--line)}
+.vo-role svg{width:34px;height:34px;color:var(--gold)}
+.vo-role h2{margin:14px 0 8px;font-size:clamp(24px,2.6vw,32px);line-height:1.5}
+.vo-role p{margin:0;font-size:18px;color:#E6DCEB}
+.vo-role p.t{margin-top:16px;font-weight:800;color:var(--gold)}
+.vo-gain{margin:clamp(56px,8vw,100px) auto 0;max-width:34em;text-align:center;font-size:clamp(20px,2.3vw,27px);line-height:1.95;font-weight:700;text-wrap:pretty}
+.vo-steps{padding:clamp(64px,9vw,120px) 0 0}
+.vo-steps h2{margin:0 0 24px;text-align:center;font-size:clamp(28px,3.6vw,44px);line-height:1.5}
+.vo-steps ol{list-style:none;margin:0 auto;padding:0;max-width:720px;counter-reset:s}
+.vo-steps li{counter-increment:s;display:flex;gap:20px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line);font-size:18.5px}
+.vo-steps li:before{content:counter(s);flex:none;font-weight:800;font-size:28px;color:var(--gold);min-width:1.1em}
+.vo-steps .vo-act{justify-content:center}
+.vo-steps li a{color:var(--gold);font-weight:700}
+@media (max-width:760px){.sp-hero{padding:56px 0 44px}.sp-hero h1{font-size:clamp(38px,11.5vw,52px)}.sp-hero .lead{margin-top:16px;font-size:18px;line-height:1.7}.sp-hero .vo-act{margin-top:24px}.vo-roles .grid{grid-template-columns:1fr}.vo-role{padding:24px}.vo-act .vo-go{width:100%}}
+@media (prefers-reduced-motion:reduce){.vo-go{transition:none}}

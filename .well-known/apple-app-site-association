@@ -15,6 +15,14 @@
             "comment": "support page (en)"
           },
           {
+            "/": "/volunteer*",
+            "comment": "volunteer page"
+          },
+          {
+            "/": "/en/volunteer*",
+            "comment": "volunteer page (en)"
+          },
+          {
             "/": "/a/*",
             "comment": "articles"
           },
