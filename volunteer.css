@@ -99,3 +99,11 @@ background:linear-gradient(90deg,#FBF4EC 15%,var(--gold) 55%,var(--sun));-webkit
 @media (max-width:760px){.sp-hero{padding:56px 0 44px}.sp-hero h1{font-size:clamp(38px,11.5vw,52px)}.sp-hero .lead{margin-top:16px;font-size:18px;line-height:1.7}.sp-hero .vo-act{margin-top:24px}.vo-roles .grid{grid-template-columns:1fr}.vo-role{padding:26px}.vo-act .vo-go,.vo-act .vo-ghost{width:100%;justify-content:center}
 .vo-steps ol{grid-template-columns:1fr;text-align:start}.vo-steps li{display:grid;grid-template-columns:56px 1fr;column-gap:16px;text-align:start;padding:0}.vo-steps li:before{grid-row:span 2;width:48px;height:48px;margin:0;font-size:20px}}
 @media (prefers-reduced-motion:reduce){.vo-go,.vo-role,.vo-person:before{transition:none}.js .vo-net .a,.js .vo-net .n,.js .vo-net .h{animation:none}.vo-net .a{stroke-dashoffset:0;opacity:.5}.vo-net .n{opacity:.8}}
+/* 2026-12-18b: ست بطاقات قصيرة */
+.vo-roles .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.vo-roles>.wrap>h2{margin-bottom:32px}
+.vo-roles .vo-role{padding:30px 28px}
+.vo-roles .vo-role h3{margin:14px 0 6px;font-size:clamp(21px,2vw,25px)}
+.vo-roles .vo-role>p{font-size:17.5px;line-height:1.8}
+@media (max-width:900px){.vo-roles .grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.vo-roles .grid{grid-template-columns:1fr}}
