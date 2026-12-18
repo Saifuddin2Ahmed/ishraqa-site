@@ -37,8 +37,13 @@ def other_lang(path):
         rest = path[len('/en/'):].strip('/')
         if rest == 'a' or rest.startswith('a/'):
             return f'/{rest}/'
+        if rest == 'k' or rest.startswith('k/'):
+            return '/k/'
         return f'/{rest}/' if rest in PAIRS else '/'
     rest = path.strip('/')
+    # المكتبة: لكل لغة كتبها، فزر اللغة يذهب إلى فهرس المكتبة الأخرى
+    if rest == 'k' or rest.startswith('k/'):
+        return '/en/k/'
     # المقالات بلغة كاتبها: زر English في أي مقال يذهب إلى واجهة المقالات الإنجليزية
     if rest == 'a' or rest.startswith('a/'):
         # للمقال نسخة إنجليزية إن وُجدت صفحتها
@@ -51,7 +56,7 @@ def other_lang(path):
 def current(path, href):
     if path == href:
         return ' aria-current="page"'
-    if href in ('/a/', '/k/', '/en/a/') and path.startswith(href):
+    if href in ('/a/', '/k/', '/en/a/', '/en/k/') and path.startswith(href):
         return ' aria-current="true"'
     return ''
 
