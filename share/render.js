@@ -1,4 +1,5 @@
 // إشراقة · بطاقات المشاركة العامة: ishraqa.app/u/<اسم المستخدم> و ishraqa.app/c/<رمز النادي> و ishraqa.app/o/<معرّف الفرصة>
+// و ishraqa.app/t/<معرّف منشور «ثقافتك»> و ishraqa.app/p/<معرّف الظاهرة>
 // وحدة صافية (بلا واجهات Worker أو Node) يستعملها العامل لبناء الصفحة على الخادم،
 // وتُنسخ كما هي إلى الموقع (share/render.js) لتبني الصفحة الاحتياطية نفسها في المتصفح.
 // كل نص من المستخدم يمر عبر esc() قبل دخوله HTML.
@@ -48,10 +49,11 @@ export function normId(raw) {
   return UUID_RE.test(s) ? s : null;
 }
 
-const NORM = { u: normUser, c: normCode, o: normId };
+// t: منشور «ثقافتك»، p: ظاهرة (المعرّف uuid في الاثنين)
+const NORM = { u: normUser, c: normCode, o: normId, t: normId, p: normId };
 
 /**
- * يقرأ المسار: /u/<اسم>، /c/<رمز>، /o/<معرّف>، و/en/… أو ?lang=en للإنجليزية، أو /u/?u=<اسم> و/c/?c=<رمز>.
+ * يقرأ المسار: /u/<اسم>، /c/<رمز>، /o/<معرّف>، /t/<معرّف>، /p/<معرّف>، و/en/… أو ?lang=en للإنجليزية، أو /u/?u=<اسم> و/c/?c=<رمز>.
  * يعيد {type, raw, key, lang} — key = null إن كان الشكل غير صالح (صفحة 404)،
  * أو null إن لم يكن المسار لنا (يمرّ إلى الموقع كما هو).
  */
@@ -105,10 +107,9 @@ export const isPreviewBot = (ua) => BOT_RE.test(ua || '');
 const OPP_FIELDS = 'id,title,title_en,organization,type,deadline,deadline_expected,cover_url,fully_funded';
 
 /** يجلب البطاقة من Supabase: {status:'ok', card} | {status:'missing'} | {status:'error'} */
-export async function fetchCard(type, key, fetchImpl = fetch) {
+export async function fetchCard(type, key, fetchImpl = fetch, today = new Date()) {
   if (type === 'o') return fetchOpportunity(key, fetchImpl);
-  const fn = type === 'u' ? 'public_profile_card' : 'public_club_card';
-  const body = type === 'u' ? { p_username: key } : { p_key: key };
+  const [fn, body] = cardRpc(type, key, today);
   try {
     const r = await fetchImpl(`${SB_URL}/rest/v1/rpc/${fn}`, {
       method: 'POST',
@@ -130,6 +131,23 @@ export async function fetchCard(type, key, fetchImpl = fetch) {
 }
 
 /**
+ * دالة البطاقة ومعاملاتها لكل نوع:
+ * • النادي: club_invite_card (20261201003000) تعطي بطاقة الدعوة للعام والخاص معًا؛ الخاص بلا وصف ولا أعضاء.
+ * • «ثقافتك»: public_culture_card (20261207000100) للمنشور المعتمد وحده.
+ * • الظاهرة: phenomenon_get الموجودة (anon) بيوم UTC + 1، وهو أبعد يوم يقبله الخادم من أي جهاز
+ *   (private.client_day)، فلا نكشف ما لم يُفتح بعد في أي مكان، ولا تضيع ظاهرة اليوم عمّن سبق يومُه UTC.
+ */
+function cardRpc(type, key, today) {
+  if (type === 'u') return ['public_profile_card', { p_username: key }];
+  if (type === 't') return ['public_culture_card', { p_id: key }];
+  if (type === 'p') {
+    const d = new Date(today.getTime() + 86400000).toISOString().slice(0, 10);
+    return ['phenomenon_get', { p_id: key, p_local_day: d }];
+  }
+  return ['club_invite_card', { p_key: key }];
+}
+
+/**
  * فرصة منشورة عبر REST بالمفتاح العام: سياسة RLS «read published opportunities» تسمح لـ anon
  * بقراءة الصفوف المنشورة وحدها (الترحيل 004)، فلا حاجة إلى دالة جديدة.
  */
@@ -147,6 +165,34 @@ export async function fetchOpportunity(id, fetchImpl = fetch) {
   } catch (_) {
     return { status: 'error' };
   }
+}
+
+/** بصمة قصيرة لحقول صورة المعاينة: تتغير مع الاسم أو الغلاف، فلا تبقى صورة قديمة مخزّنة عند واتساب */
+export function cardVersion(card) {
+  const s = [card.name, card.kind, card.level, card.cover_url, card.official, card.private].map((v) => String(v ?? '')).join('|');
+  let h = 2166136261;
+  for (const ch of s) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+  return h.toString(36);
+}
+
+/**
+ * رابط صورة المعاينة المرسومة للنادي (1200×630): ishraqa.app[/en]/c/<رمز>/og-<بصمة>.png
+ * البصمة في المسار لا في الاستعلام: بلا «=» في وسم HTML، ولا يبقى عند واتساب غلاف قديم.
+ */
+export function clubOgUrl(card, lang) {
+  const code = normCode(card.code) || '';
+  return `${ORIGIN}${canonicalPath('c', code, lang)}/og-${cardVersion(card)}.png`;
+}
+
+/** {code, lang, v} لمسار صورة المعاينة /c/<رمز>/og[-<بصمة>].png (و/en/…)، وإلا null */
+export function parseOgPath(pathname) {
+  const seg = String(pathname || '/').split('/').filter(Boolean);
+  let lang = 'ar';
+  if (seg[0] === 'en') { lang = 'en'; seg.shift(); }
+  if (seg.length !== 3 || seg[0] !== 'c') return null;
+  const m = /^og(?:-([0-9a-z]{1,10}))?\.png$/.exec(seg[2]);
+  const code = normCode(seg[1]);
+  return m && code ? { code, lang, v: m[1] || '' } : null;
 }
 
 // ───────────────────────── النصوص ─────────────────────────
@@ -170,6 +216,13 @@ const OPP_TYPES = {
     competition: 'مسابقة', internship: 'تدريب عملي', conference: 'مؤتمر' },
   en: { scholarship: 'Scholarship', grant: 'Grant', fellowship: 'Fellowship', training: 'Training', job: 'Job',
     competition: 'Competition', internship: 'Internship', conference: 'Conference' },
+};
+
+const CULTURE_TOPICS = {
+  ar: { place: 'مكان', custom: 'عادات وتقاليد', food: 'أكلات', proverb: 'أمثال وحكم', music: 'فن وغناء',
+    craft: 'حِرف', story: 'حكايات', other: 'أخرى' },
+  en: { place: 'Place', custom: 'Customs & traditions', food: 'Food', proverb: 'Proverbs & wisdom', music: 'Art & singing',
+    craft: 'Crafts', story: 'Stories', other: 'Other' },
 };
 
 const LEVELS = {
@@ -202,7 +255,11 @@ export const T = {
       k === 'build' ? 'نادي مطوّرين' : k === 'language' ? `نادي لغة${lvl ? ` · ${lvl}` : ''}` : k === 'reading' ? 'نادي قراءة' : 'نادٍ',
     official: 'نادٍ رسمي',
     profileDesc: (name) => `تابِع ${name} على إشراقة يومية.`,
+    posts: 'منشورات',
+    more: 'المزيد في التطبيق',
     clubDesc: (kind, name) => `${kind} على إشراقة يومية: «${name}». انضم إلينا.`,
+    clubInviteDesc: (kind, name) => `دعوة خاصة للانضمام إلى «${name}» · ${kind} على إشراقة يومية.`,
+    private: 'نادٍ خاص',
     nfTitle: 'لم نجد هذه الصفحة',
     nfUser: 'ربما تغيّر اسم المستخدم، أو لم يعد الحساب متاحًا.',
     nfClub: 'ربما صار النادي خاصًا، أو تغيّر رابطه.',
@@ -214,6 +271,17 @@ export const T = {
     fullyFunded: 'ممولة بالكامل',
     oppDesc: 'فرصة على إشراقة يومية',
     home: 'إلى الصفحة الرئيسية',
+    read: 'اقرأها في التطبيق',
+    culture: 'ثقافتك',
+    // أسماء المواضيع كما في التطبيق (CulturePost.topics)
+    topic: (k) => CULTURE_TOPICS.ar[k] || CULTURE_TOPICS.ar.other,
+    by: (name) => `بقلم ${name}`,
+    reader: 'قارئ إشراقة',
+    cultureDesc: (topic, place) => `${topic}${place ? ` من ${place}` : ''} · ثقافتك على إشراقة يومية`,
+    nfCulture: 'ربما أُخفي هذا المنشور، أو تغيّر رابطه.',
+    phenomenon: 'ظاهرة',
+    phenomenonDesc: 'ظاهرة على إشراقة يومية',
+    nfPhenomenon: 'ربما لم تُفتح هذه الظاهرة بعد، أو تغيّر رابطها.',
   },
   en: {
     app: 'Ishraqa Daily',
@@ -230,7 +298,11 @@ export const T = {
       k === 'build' ? 'Developer club' : k === 'language' ? `Language club${lvl ? ` · ${lvl}` : ''}` : k === 'reading' ? 'Reading club' : 'Club',
     official: 'Official club',
     profileDesc: (name) => `Follow ${name} on Ishraqa Daily.`,
+    posts: 'Posts',
+    more: 'More in the app',
     clubDesc: (kind, name) => `${kind} on Ishraqa Daily: “${name}”. Come join us.`,
+    clubInviteDesc: (kind, name) => `A private invitation to join “${name}” · ${kind} on Ishraqa Daily.`,
+    private: 'Private club',
     nfTitle: "We couldn't find this page",
     nfUser: 'The username may have changed, or the account is no longer available.',
     nfClub: 'The club may have become private, or its link changed.',
@@ -242,6 +314,16 @@ export const T = {
     fullyFunded: 'Fully funded',
     oppDesc: 'An opportunity on Ishraqa Daily',
     home: 'Back to the home page',
+    read: 'Read it in the app',
+    culture: 'Your culture',
+    topic: (k) => CULTURE_TOPICS.en[k] || CULTURE_TOPICS.en.other,
+    by: (name) => `By ${name}`,
+    reader: 'Ishraqa reader',
+    cultureDesc: (topic, place) => `${topic}${place ? ` from ${place}` : ''} · Your culture on Ishraqa Daily`,
+    nfCulture: 'This post may have been hidden, or its link changed.',
+    phenomenon: 'Phenomenon',
+    phenomenonDesc: 'A phenomenon on Ishraqa Daily',
+    nfPhenomenon: 'This phenomenon may not be open yet, or its link changed.',
   },
 };
 
@@ -267,6 +349,7 @@ a{color:inherit}
 .lang{position:absolute;top:14px;inset-inline-end:18px;font-size:13px;color:var(--muted);text-decoration:none}
 .lang:hover{text-decoration:underline}
 .avatar{width:112px;height:112px;border-radius:50%;margin:0 auto 14px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;color:#fff;background:linear-gradient(140deg,var(--night),var(--plum),var(--sun));box-shadow:0 0 0 5px var(--card),0 0 0 8px rgba(240,122,74,.45),0 14px 30px rgba(42,27,94,.3);animation:glow 4s ease-in-out infinite alternate}
+.hero{display:block;width:100%;height:auto;max-height:260px;border-radius:20px;margin:0 0 16px;object-fit:cover;background:var(--chip)}
 .cover{width:104px;height:104px;border-radius:28px;margin:0 auto 14px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:#fff;background:linear-gradient(140deg,var(--night),var(--plum),var(--sun));box-shadow:0 12px 28px rgba(42,27,94,.28)}
 h1{font-size:26px;line-height:1.45;margin:0 0 2px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .tick{width:22px;height:22px;flex:none}
@@ -277,6 +360,14 @@ h1{font-size:26px;line-height:1.45;margin:0 0 2px;font-weight:800;display:flex;a
 .stats{display:flex;justify-content:center;gap:34px;margin:0 0 22px}
 .stats b{display:block;font-size:22px;font-weight:800;line-height:1.3}
 .stats span{font-size:13px;color:var(--muted)}
+.grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 -8px 20px;border-radius:16px;overflow:hidden}
+.grid a{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:linear-gradient(140deg,var(--night),var(--plum),var(--sun));color:#fff;text-decoration:none}
+.grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.grid a:hover img{transform:scale(1.06)}
+.grid span{position:absolute;inset:auto 0 0 0;padding:18px 8px 6px;font-size:12px;font-weight:700;line-height:1.4;text-align:start;background:linear-gradient(transparent,rgba(17,13,27,.78));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grid a.plain span{inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;background:none;font-size:13px}
+.grid .fade{position:absolute;inset:auto 0 0 0;height:46%;display:flex;align-items:flex-end;justify-content:center;padding:0 0 12px;background:linear-gradient(transparent,var(--card) 82%);font-weight:800;font-size:14px;color:var(--ink);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.grid img{transition:none}}
 .btn{display:block;text-decoration:none;font-weight:700;font-size:17px;border-radius:999px;padding:14px 20px;margin-top:10px;transition:transform .2s,box-shadow .2s}
 .get{margin:18px 0 0;font-weight:700}
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(42,27,94,.25)}
@@ -293,9 +384,14 @@ h1{font-size:26px;line-height:1.45;margin:0 0 2px;font-weight:800;display:flex;a
 const TICK =
   '<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="%L"><path fill="#F07A4A" d="M12 1.5l2.6 1.9 3.2-.2 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.2z"/><path fill="#fff" d="M10.6 15.6l-3.2-3.2 1.4-1.4 1.8 1.8 4.6-4.6 1.4 1.4z"/></svg>';
 
-/** رابط «افتح في التطبيق» لأندرويد: يفتح التطبيق إن كان مثبّتًا، وإلا Google Play */
-export function intentLink(appPath, playRef) {
-  return `intent://ishraqa.app${appPath}#Intent;scheme=https;package=${PACKAGE};S.browser_fallback_url=${encodeURIComponent(playRef)};end`;
+/**
+ * رابط «افتح في التطبيق» لأندرويد: يفتح التطبيق إن كان مثبّتًا، وإلا Google Play.
+ * scheme = 'ishraqa': appPath رابط ishraqa://… (مثل /culture/<id>) تفهمه كل النسخ المثبّتة،
+ * فلا ننتظر إصدارًا يضيف مسار الويب الجديد إلى روابط التطبيق.
+ */
+export function intentLink(appPath, playRef, scheme = 'https') {
+  const target = scheme === 'https' ? `ishraqa.app${appPath}` : appPath.replace(/^\/+/, '');
+  return `intent://${target}#Intent;scheme=${scheme};package=${PACKAGE};S.browser_fallback_url=${encodeURIComponent(playRef)};end`;
 }
 
 function playWithRef(ref) {
@@ -303,7 +399,7 @@ function playWithRef(ref) {
 }
 
 /** هيكل الصفحة الكامل (الرأس بمعاينات OG/Twitter، والجسم) */
-export function page({ lang, title, desc, image, imageIsDefault, large = false, canonical, alternates, robots, body }) {
+export function page({ lang, title, desc, image, imageIsDefault, large = false, imageSize = null, canonical, alternates, robots, body }) {
   const t = T[lang];
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const img = image || ogDefault(lang);
@@ -334,6 +430,7 @@ ${canonical ? `<meta property="og:url" content="${esc(canonical)}">` : ''}
 <meta property="og:image" content="${esc(img)}">
 <meta property="og:image:alt" content="${esc(title)}">
 ${img === OG_DEFAULT || img === OG_DEFAULT_EN ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : ''}
+${imageSize && image ? `<meta property="og:image:type" content="image/png">\n<meta property="og:image:width" content="${imageSize[0]}">\n<meta property="og:image:height" content="${imageSize[1]}">` : ''}
 <meta name="twitter:card" content="${card}">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
@@ -351,11 +448,11 @@ ${body}
 }
 
 /** أزرار التطبيق: كل جهاز إلى صفحة متجره الرسمية مباشرة؛ وغير المعروف يرى المتاجر الثلاثة */
-function actions(t, { android, platform, appPath, playRef, join }) {
+function actions(t, { android, platform, appPath, playRef, join, scheme, label }) {
   const p = platform || (android ? 'android' : 'other');
   const playUrl = playWithRef(playRef);
   if (p === 'android') {
-    return `<a class="btn primary" href="${esc(intentLink(appPath, playRef))}">${esc(join ? t.join : t.open)}</a>
+    return `<a class="btn primary" href="${esc(intentLink(appPath, playRef, scheme))}">${esc(label || (join ? t.join : t.open))}</a>
 <a class="btn secondary" href="${esc(playUrl)}">${esc(t.get)}</a>`;
   }
   if (p === 'apple') return `<a class="btn primary" href="${esc(APP_STORE)}">${esc(t.get)}</a>`;
@@ -369,6 +466,25 @@ function actions(t, { android, platform, appPath, playRef, join }) {
 function initial(name) {
   const c = [...String(name || '').trim()][0];
   return c ? esc(c) : '☀';
+}
+
+/**
+ * شبكة منشورات الملف كما في ملفات تيك توك وإنستغرام على الويب: آخر المنشورات المعتمدة مربعات،
+ * كل مربع إلى صفحة المنشور (/t/<id>)، وإن كان عنده أكثر يتلاشى الصف الأخير نحو «المزيد في التطبيق».
+ */
+export function postGrid(posts, total, lang, t) {
+  if (!posts.length) return '';
+  const tiles = posts.map((x) => {
+    const id = normId(x.id);
+    const img = safeImage(x.cover_url);
+    const name = clip(x.title, 80);
+    const href = esc(canonicalPath('t', id, lang));
+    return img
+      ? `<a href="${href}"><img src="${esc(img)}" alt="${esc(name)}" loading="lazy"><span dir="auto">${esc(name)}</span></a>`
+      : `<a class="plain" href="${href}"><span dir="auto">${esc(name)}</span></a>`;
+  }).join('');
+  const fade = total > posts.length && posts.length >= 3 ? `<div class="fade">${esc(t.more)}</div>` : '';
+  return `<div class="grid">${tiles}${fade}</div>`;
 }
 
 /** صفحة الملف الشخصي */
@@ -385,6 +501,8 @@ export function renderProfile(card, { lang = 'ar', android = false, platform } =
   const appPath = `/u/${user}`;
   const title = `${name} (@${user}) · ${t.app}`;
   const desc = bio ? clip(bio, 200) : t.profileDesc(name);
+  const posts = (Array.isArray(card.posts) ? card.posts : []).filter((x) => normId(x && x.id)).slice(0, 9);
+  const postCount = Math.max(+card.post_count || 0, posts.length);
   const otherLang = lang === 'ar' ? 'en' : 'ar';
   const body = `<main class="card">
 <a class="lang" href="${esc(canonicalPath('u', user, otherLang))}" hreflang="${otherLang}">${esc(t.other)}</a>
@@ -393,7 +511,8 @@ ${img ? `<img class="avatar" src="${esc(img)}" alt="" width="112" height="112">`
 <p class="handle">@${esc(user)}</p>
 ${bio ? `<p class="bio">${esc(bio)}</p>` : ''}
 ${level || placeTxt ? `<ul class="chips">${level ? `<li>☀ ${esc(t.level)}: ${esc(level)}</li>` : ''}${placeTxt ? `<li>📍 ${esc(placeTxt)}</li>` : ''}</ul>` : ''}
-<div class="stats"><div><b>${num(card.followers)}</b><span>${esc(t.followers)}</span></div><div><b>${num(card.following)}</b><span>${esc(t.following)}</span></div></div>
+<div class="stats">${posts.length ? `<div><b>${num(postCount)}</b><span>${esc(t.posts)}</span></div>` : ''}<div><b>${num(card.followers)}</b><span>${esc(t.followers)}</span></div><div><b>${num(card.following)}</b><span>${esc(t.following)}</span></div></div>
+${postGrid(posts, postCount, lang, t)}
 ${actions(t, { android, platform, appPath, playRef: 'utm_source=profile_share&utm_medium=web' })}
 </main>`;
   return page({
@@ -415,12 +534,14 @@ export function renderClub(card, { lang = 'ar', android = false, platform } = {}
   const code = normCode(card.code) || '';
   const name = clip(card.name, 80) || t.kind(card.kind);
   const kind = t.kind(card.kind, card.level ? clip(card.level, 8) : '');
-  const about = String(card.description ?? '').trim().slice(0, 500);
+  // النادي الخاص: بطاقة الدعوة وحدها (لا وصف ولا أعضاء)، وغير قابلة للفهرسة
+  const priv = card.private === true;
+  const about = priv ? '' : String(card.description ?? '').trim().slice(0, 500);
   const img = safeImage(card.cover_url);
-  const members = t.members(+card.member_count || 0);
+  const members = priv ? t.private : t.members(+card.member_count || 0);
   const appPath = `/c/${code}`;
   const title = `${name} · ${t.app}`;
-  const desc = about ? clip(about, 200) : t.clubDesc(kind, name);
+  const desc = priv ? t.clubInviteDesc(kind, name) : about ? clip(about, 200) : t.clubDesc(kind, name);
   const otherLang = lang === 'ar' ? 'en' : 'ar';
   const chips = [kind, card.official ? t.official : '', members].filter(Boolean);
   const body = `<main class="card">
@@ -435,11 +556,14 @@ ${actions(t, { android, platform, appPath, playRef: `utm_source=club_share&utm_m
     lang,
     title,
     desc,
-    image: img,
-    imageIsDefault: !img,
+    // صورة المعاينة مرسومة على الخادم (club-og): الغلاف أو الشعار، والاسم والنوع والمستوى
+    image: clubOgUrl(card, lang),
+    imageIsDefault: false,
+    large: true,
+    imageSize: [1200, 630],
     canonical: ORIGIN + canonicalPath('c', code, lang),
     alternates: { ar: ORIGIN + canonicalPath('c', code, 'ar'), en: ORIGIN + canonicalPath('c', code, 'en') },
-    robots: 'index, follow',
+    robots: priv ? 'noindex, follow' : 'index, follow',
     body,
   });
 }
@@ -487,13 +611,89 @@ ${actions(t, { android, platform, appPath: `/o/${id}`, playRef: 'utm_source=oppo
   });
 }
 
-/** صفحة «لم نجد» للملف أو النادي أو الفرصة */
+const NF = { c: 'nfClub', o: 'nfOpp', t: 'nfCulture', p: 'nfPhenomenon' };
+
+/** صفحة منشور «ثقافتك»: الغلاف صورةً للمعاينة، والعنوان، والكاتب، والمنطقة، ومقتطف */
+export function renderCulture(card, { lang = 'ar', android = false, platform } = {}) {
+  const t = T[lang];
+  const id = normId(card.id) || '';
+  const topic = t.topic(card.topic);
+  const name = clip(card.title, 140) || topic;
+  // الاسم الافتراضي للحساب الجديد بلغة الصفحة (كما يفعل shownName في التطبيق)
+  const rawAuthor = clip(card.author_name, 60);
+  const author = rawAuthor === T.ar.reader ? t.reader : rawAuthor;
+  const place = [...new Set([card.region, card.country].map((s) => clip(s, 40)).filter(Boolean))]
+    .join(lang === 'ar' ? '، ' : ', ');
+  const excerpt = clip(card.excerpt, 300);
+  const img = safeImage(card.cover_url);
+  const title = `${name} · ${t.app}`;
+  const desc = excerpt ? clip(excerpt, 200) : t.cultureDesc(topic, place);
+  const otherLang = lang === 'ar' ? 'en' : 'ar';
+  const chips = [`${t.culture} · ${topic}`, place ? `📍 ${place}` : ''].filter(Boolean);
+  const body = `<main class="card">
+<a class="lang" href="${esc(canonicalPath('t', id, otherLang))}" hreflang="${otherLang}">${esc(t.other)}</a>
+${img ? `<img class="hero" src="${esc(img)}" alt="">` : '<div class="cover" aria-hidden="true">🌍</div>'}
+<h1><span>${esc(name)}</span></h1>
+${author ? `<p class="handle" dir="auto">${esc(t.by(author))}</p>` : ''}
+<ul class="chips">${chips.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+${excerpt ? `<p class="bio" dir="auto">${esc(excerpt)}</p>` : ''}
+${actions(t, { android, platform, appPath: `/culture/${id}`, scheme: 'ishraqa', label: t.read, playRef: 'utm_source=culture_share&utm_medium=web' })}
+</main>`;
+  return page({
+    lang,
+    title,
+    desc,
+    image: img,
+    imageIsDefault: !img,
+    large: true,
+    canonical: ORIGIN + canonicalPath('t', id, lang),
+    alternates: { ar: ORIGIN + canonicalPath('t', id, 'ar'), en: ORIGIN + canonicalPath('t', id, 'en') },
+    robots: 'noindex, follow',
+    body,
+  });
+}
+
+/** صفحة الظاهرة: العنوان والتمهيد بلغة الزائر (title_en/hook_en إن وُجدا)، وصورتها */
+export function renderPhenomenon(card, { lang = 'ar', android = false, platform } = {}) {
+  const t = T[lang];
+  const id = normId(card.id) || '';
+  const en = lang === 'en';
+  const name = clip((en && card.title_en) || card.title, 140) || t.phenomenon;
+  const hook = clip((en && card.hook_en) || card.hook, 300);
+  const img = safeImage(card.image_url);
+  const title = `${name} · ${t.app}`;
+  const desc = hook ? clip(hook, 200) : t.phenomenonDesc;
+  const otherLang = lang === 'ar' ? 'en' : 'ar';
+  const emoji = clip(card.emoji, 4) || '✦';
+  const body = `<main class="card">
+<a class="lang" href="${esc(canonicalPath('p', id, otherLang))}" hreflang="${otherLang}">${esc(t.other)}</a>
+${img ? `<img class="hero" src="${esc(img)}" alt="">` : `<div class="cover" aria-hidden="true">${esc(emoji)}</div>`}
+<h1><span>${esc(name)}</span></h1>
+<ul class="chips"><li>${esc(t.phenomenon)}</li></ul>
+${hook ? `<p class="bio" dir="auto">${esc(hook)}</p>` : ''}
+${actions(t, { android, platform, appPath: `/phenomena/${id}`, scheme: 'ishraqa', playRef: 'utm_source=phenomenon_share&utm_medium=web' })}
+</main>`;
+  return page({
+    lang,
+    title,
+    desc,
+    image: img,
+    imageIsDefault: !img,
+    large: true,
+    canonical: ORIGIN + canonicalPath('p', id, lang),
+    alternates: { ar: ORIGIN + canonicalPath('p', id, 'ar'), en: ORIGIN + canonicalPath('p', id, 'en') },
+    robots: 'noindex, follow',
+    body,
+  });
+}
+
+/** صفحة «لم نجد» للملف أو النادي أو الفرصة أو المنشور أو الظاهرة */
 export function renderNotFound({ lang = 'ar', type = 'u', platform = 'other' } = {}) {
   const t = T[lang];
   const body = `<main class="card">
 <div class="cover" aria-hidden="true">☀</div>
 <h1>${esc(t.nfTitle)}</h1>
-<p class="bio">${esc(type === 'c' ? t.nfClub : type === 'o' ? t.nfOpp : t.nfUser)}</p>
+<p class="bio">${esc(NF[type] ? t[NF[type]] : t.nfUser)}</p>
 <a class="btn secondary" href="${ORIGIN}/">${esc(t.home)}</a>
 ${actions(t, { platform, appPath: '/', playRef: 'utm_source=share_404&utm_medium=web' })}
 </main>`;

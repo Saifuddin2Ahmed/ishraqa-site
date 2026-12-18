@@ -1,4 +1,4 @@
-// إشراقة · الصفحة الاحتياطية لروابط المشاركة (/u/<اسم> و/c/<رمز>) على GitHub Pages.
+// إشراقة · الصفحة الاحتياطية لروابط المشاركة (/u/ و/c/ و/o/ و/t/ و/p/) على GitHub Pages.
 // تعمل قبل نشر عامل Cloudflare (أو إن تعذّر): تقرأ المسار أو الاستعلام، وتجلب البطاقة العامة،
 // وتبني الصفحة نفسها التي يبنيها العامل (share/render.js منسوخ من tool/web/share-worker في التطبيق).
 // المعاينة في واتساب وأخواته هنا عامة (img/og.jpg)؛ المعاينة الشخصية يصنعها العامل على الخادم.
@@ -10,8 +10,14 @@ import {
   fetchCard,
   renderProfile,
   renderClub,
+  renderOpportunity,
+  renderCulture,
+  renderPhenomenon,
   renderNotFound,
 } from './render.js';
+
+// كل نوع ومن يبني صفحته (الملف، النادي، الفرصة، منشور «ثقافتك»، الظاهرة)
+const RENDER = { u: renderProfile, c: renderClub, o: renderOpportunity, t: renderCulture, p: renderPhenomenon };
 
 function show(html) {
   const d = new DOMParser().parseFromString(html, 'text/html');
@@ -39,7 +45,7 @@ async function main() {
   if (location.pathname.replace(/\/+$/, '') !== want) {
     try { history.replaceState(null, '', want); } catch (_) { /* لا بأس */ }
   }
-  show(r.type === 'u' ? renderProfile(res.card, { lang, android }) : renderClub(res.card, { lang, android }));
+  show(RENDER[r.type](res.card, { lang, android }));
   return true;
 }
 
