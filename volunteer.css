@@ -107,3 +107,8 @@ background:linear-gradient(90deg,#FBF4EC 15%,var(--gold) 55%,var(--sun));-webkit
 .vo-roles .vo-role>p{font-size:17.5px;line-height:1.8}
 @media (max-width:900px){.vo-roles .grid{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.vo-roles .grid{grid-template-columns:1fr}}
+/* خمس بطاقات: الصف الأخير في المنتصف */
+.vo-roles .grid{display:flex;flex-wrap:wrap;justify-content:center}
+.vo-roles .vo-role{flex:0 1 calc((100% - 40px)/3)}
+@media (max-width:900px){.vo-roles .vo-role{flex-basis:calc((100% - 20px)/2)}}
+@media (max-width:560px){.vo-roles .vo-role{flex-basis:100%}}
