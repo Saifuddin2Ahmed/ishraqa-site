@@ -49,28 +49,36 @@ h1{font-size:23px;line-height:1.5;margin:14px 0 4px;font-weight:800}
 </head>
 <body>
 <main class="card">
-  <span class="kind" id="kind">🎙️ تسجيل صوتي</span>
-  <h1 id="title">صدى: مساحة الصوت في إشراقة</h1>
-  <p class="who" id="who"></p>
+  <span class="kind" id="kind" data-en="🎙️ Voice recording">🎙️ تسجيل صوتي</span>
+  <h1 id="title" dir="auto" data-en="Echo: the voice space on Ishraqa">صدى: مساحة الصوت في إشراقة</h1>
+  <p class="who" id="who" dir="auto"></p>
   <div class="player hide" id="player">
-    <button class="play" id="play" aria-label="استمع">▶</button>
-    <div class="wave" id="wave" role="slider" aria-label="موضع الاستماع" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
+    <button class="play" id="play" aria-label="استمع" data-en-aria="Listen">▶</button>
+    <div class="wave" id="wave" role="slider" aria-label="موضع الاستماع" data-en-aria="Listening position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
     <span class="time" id="time"></span>
   </div>
-  <p class="caption hide" id="caption"></p>
-  <p class="note hide" id="missing">هذا التسجيل غير متاح الآن: ربما حذفه صاحبه أو ما زال قيد المراجعة.</p>
-  <a class="btn primary" id="open" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa">ردّ بصوتك: افتح في التطبيق</a>
-  <a class="btn secondary" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa&referrer=utm_source%3Dvoice_page">حمّل إشراقة يومية</a>
-  <p class="note">ننشر ما يجمع ولا يفرّق: لا سخرية من قبيلة أو منطقة أو فئة.</p>
+  <p class="caption hide" id="caption" dir="auto"></p>
+  <p class="note hide" id="missing" data-en="This recording is not available now: its owner may have removed it, or it is still under review.">هذا التسجيل غير متاح الآن: ربما حذفه صاحبه أو ما زال قيد المراجعة.</p>
+  <a class="btn primary" id="open" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa" data-en="Reply: open in the app">ردّ عليه: افتح في التطبيق</a>
+  <a class="btn secondary" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa&referrer=utm_source%3Dvoice_page" data-en="Download Ishraqa Daily">حمّل إشراقة يومية</a>
+  <p class="note" data-en="We share what brings people together: no mockery of any tribe, region or group.">ننشر ما يجمع ولا يفرّق: لا سخرية من قبيلة أو منطقة أو فئة.</p>
 </main>
 <audio id="audio" preload="none"></audio>
 <script>
 (function(){
+  // اللغة: ?lang= من التطبيق، وإلا لغة المتصفح (العربية إن كانت من لغاته)
+  var q=new URLSearchParams(location.search).get('lang'),ls=(navigator.languages||[navigator.language||'']).map(function(x){return String(x).toLowerCase();});
+  var en=q==='en'||(q!=='ar'&&!!ls[0]&&!ls.some(function(x){return x.indexOf('ar')===0;}));
+  if(en){var h=document.documentElement;h.lang='en';h.dir='ltr';document.title='Echo · Ishraqa Daily';
+    document.querySelectorAll('[data-en]').forEach(function(e){e.textContent=e.getAttribute('data-en');});
+    document.querySelectorAll('[data-en-aria]').forEach(function(e){e.setAttribute('aria-label',e.getAttribute('data-en-aria'));});}
   var id=(new URLSearchParams(location.search).get('id')||'').toLowerCase();
   if(!/^[0-9a-f-]{36}$/.test(id))return;
   var play='https://play.google.com/store/apps/details?id=com.taeziz.ishraqa&referrer='+encodeURIComponent('utm_source=voice_page');
   document.getElementById('open').href='intent://ishraqa.app/v/?id='+id+'#Intent;scheme=https;package=com.taeziz.ishraqa;S.browser_fallback_url='+encodeURIComponent(play)+';end';
-  var cats={proverbs:'أمثال',stories:'حكايات',poetry:'شعر',reading:'قراءة من كتاب',thoughts:'خواطر',chat:'ونسة/دردشة',other:'تسجيل صوتي'};
+  var cats=en?{proverbs:'Proverbs',stories:'Stories',poetry:'Poetry',reading:'Reading from a book',thoughts:'Thoughts',chat:'Chat',other:'Voice recording'}
+    :{proverbs:'أمثال',stories:'حكايات',poetry:'شعر',reading:'قراءة من كتاب',thoughts:'خواطر',chat:'ونسة/دردشة',other:'تسجيل صوتي'};
+  var t=en?{app:'Ishraqa Daily',by:'By ',listen:'Listen',pause:'Pause'}:{app:'إشراقة يومية',by:'من ',listen:'استمع',pause:'إيقاف مؤقت'};
   var base='https://jytbowsfvuzdnsmhmsly.supabase.co';
   var key='sb_publishable_cm8SXt2NPRY5RY7dclZsLw_4ng3Q0TD';
   function fmt(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
@@ -79,10 +87,10 @@ h1{font-size:23px;line-height:1.5;margin:14px 0 4px;font-weight:800}
     .then(function(r){return r.json();}).then(function(rows){
       var v=rows&&rows[0];
       if(!v){document.getElementById('missing').classList.remove('hide');return;}
-      document.getElementById('kind').textContent='🎙️ '+(cats[v.category]||'تسجيل صوتي');
+      document.getElementById('kind').textContent='🎙️ '+(cats[v.category]||cats.other);
       document.getElementById('title').textContent=v.title;
-      document.title=v.title+' · إشراقة يومية';
-      if(v.author&&v.author.display_name)document.getElementById('who').textContent='بصوت '+v.author.display_name;
+      document.title=v.title+' · '+t.app;
+      if(v.author&&v.author.display_name)document.getElementById('who').textContent=t.by+v.author.display_name;
       if(v.caption){var c=document.getElementById('caption');c.textContent=v.caption;c.classList.remove('hide');}
       var audio=document.getElementById('audio');
       audio.src=base+'/storage/v1/object/public/voices/'+v.audio_path;
@@ -93,12 +101,12 @@ h1{font-size:23px;line-height:1.5;margin:14px 0 4px;font-weight:800}
       document.getElementById('player').classList.remove('hide');
       function paint(){var d=audio.duration||total,f=d?audio.currentTime/d:0,n=wave.children.length;for(var k=0;k<n;k++)wave.children[k].className=(k+.5)/n<=f?'on':'';wave.setAttribute('aria-valuenow',Math.round(f*100));time.textContent=audio.paused&&!audio.currentTime?fmt(total):fmt(audio.currentTime);}
       btn.onclick=function(){if(audio.paused){audio.play();}else{audio.pause();}};
-      audio.onplay=function(){btn.textContent='❚❚';btn.setAttribute('aria-label','إيقاف مؤقت');};
-      audio.onpause=audio.onended=function(){btn.textContent='▶';btn.setAttribute('aria-label','استمع');};
+      audio.onplay=function(){btn.textContent='❚❚';btn.setAttribute('aria-label',t.pause);};
+      audio.onpause=audio.onended=function(){btn.textContent='▶';btn.setAttribute('aria-label',t.listen);};
       audio.ontimeupdate=paint;
       function seek(f){var d=audio.duration||total;if(!d)return;audio.currentTime=Math.min(d,Math.max(0,f*d));paint();}
-      wave.onclick=function(e){var r=wave.getBoundingClientRect();seek((r.right-e.clientX)/r.width);};
-      wave.onkeydown=function(e){var d=audio.duration||total||1;if(e.key==='ArrowLeft')seek((audio.currentTime+5)/d);if(e.key==='ArrowRight')seek((audio.currentTime-5)/d);};
+      wave.onclick=function(e){var r=wave.getBoundingClientRect();seek((en?e.clientX-r.left:r.right-e.clientX)/r.width);};
+      wave.onkeydown=function(e){var d=audio.duration||total||1;var fw=en?'ArrowRight':'ArrowLeft',bk=en?'ArrowLeft':'ArrowRight';if(e.key===fw)seek((audio.currentTime+5)/d);if(e.key===bk)seek((audio.currentTime-5)/d);};
     }).catch(function(){});
 })();
 </script>

@@ -47,21 +47,26 @@ li:last-child{border:0}
 <body>
 <main class="card">
   <div class="cover" id="cover">📚</div>
-  <p class="small">لديك دعوة إلى نادي قرّاء</p>
-  <h1 id="name">نادي قرّاء في إشراقة</h1>
-  <p class="desc" id="desc"></p>
+  <p class="small" data-en="You have an invite to a readers' club">لديك دعوة إلى نادي قرّاء</p>
+  <h1 id="name" dir="auto" data-en="A readers' club on Ishraqa">نادي قرّاء في إشراقة</h1>
+  <p class="desc" id="desc" dir="auto"></p>
   <p class="members" id="members"></p>
   <ul>
-    <li>📖 كتاب واحد نقرؤه معًا، كلٌّ في مكانه</li>
-    <li>🎯 هدف يومي صغير يناسب وقتك</li>
-    <li>💬 نقاش لكل جزء، دون حرق للأحداث</li>
+    <li data-en="📖 One book we read together, each from where they are">📖 كتاب واحد نقرؤه معًا، كلٌّ في مكانه</li>
+    <li data-en="🎯 A small daily goal that fits your time">🎯 هدف يومي صغير يناسب وقتك</li>
+    <li data-en="💬 A talk for each part, with no spoilers">💬 نقاش لكل جزء، دون حرق للأحداث</li>
   </ul>
-  <a class="btn primary" id="open" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa">انضم من التطبيق</a>
-  <a class="btn secondary" id="get" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa">حمّل إشراقة يومية</a>
-  <p class="code" id="codeLine">إن طُلب منك، رمز الدعوة: <b id="code"></b></p>
+  <a class="btn primary" id="open" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa" data-en="Join in the app">انضم من التطبيق</a>
+  <a class="btn secondary" id="get" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa" data-en="Download Ishraqa Daily">حمّل إشراقة يومية</a>
+  <p class="code" id="codeLine"><span data-en="If asked, the invite code: ">إن طُلب منك، رمز الدعوة: </span><b id="code"></b></p>
 </main>
 <script>
 (function(){
+  // اللغة: ?lang= من التطبيق، وإلا لغة المتصفح (العربية إن كانت من لغاته)
+  var q=new URLSearchParams(location.search).get('lang'),ls=(navigator.languages||[navigator.language||'']).map(function(x){return String(x).toLowerCase();});
+  var en=q==='en'||(q!=='ar'&&!!ls[0]&&!ls.some(function(x){return x.indexOf('ar')===0;}));
+  if(en){var h=document.documentElement;h.lang='en';h.dir='ltr';document.title='Club invite · Ishraqa Daily';
+    document.querySelectorAll('[data-en]').forEach(function(e){e.textContent=e.getAttribute('data-en');});}
   var p=new URLSearchParams(location.search), code=(p.get('c')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,16);
   var play='https://play.google.com/store/apps/details?id=com.taeziz.ishraqa';
   if(!code){document.getElementById('codeLine').style.display='none';return;}
@@ -76,9 +81,9 @@ li:last-child{border:0}
     .then(function(r){return r.json();}).then(function(rows){
       var c=rows&&rows[0]; if(!c)return;
       document.getElementById('name').textContent=c.name;
-      document.title='دعوة إلى '+c.name+' · إشراقة يومية';
+      document.title=en?'Invite to '+c.name+' · Ishraqa Daily':'دعوة إلى '+c.name+' · إشراقة يومية';
       if(c.description)document.getElementById('desc').textContent=c.description;
-      var n=c.member_count, m=n===1?'عضو واحد':n===2?'عضوان':(n%100>=3&&n%100<=10)?n+' أعضاء':n+' عضوًا';
+      var n=c.member_count, m=en?(n===1?'1 member':n+' members'):n===1?'عضو واحد':n===2?'عضوان':(n%100>=3&&n%100<=10)?n+' أعضاء':n+' عضوًا';
       document.getElementById('members').textContent=n>0?m:'';
       var cv=document.getElementById('cover');
       if(c.cover_url){var img=document.createElement('img');img.src=c.cover_url;img.alt='';img.className='cover';cv.replaceWith(img);}

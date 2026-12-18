@@ -44,45 +44,52 @@ li:last-child{border:0}
 </head>
 <body>
 <main class="card">
-  <span class="kind" id="kind">📅 فعالية</span>
-  <h1 id="title">فعالية لنادي قرّاء</h1>
-  <p class="club" id="club"></p>
+  <span class="kind" id="kind" data-en="📅 Event">📅 فعالية</span>
+  <h1 id="title" dir="auto" data-en="A readers' club event">فعالية لنادي قرّاء</h1>
+  <p class="club" id="club" dir="auto"></p>
   <ul id="facts" class="hide">
     <li id="when"></li>
-    <li id="where" class="hide"></li>
+    <li id="where" class="hide" dir="auto"></li>
   </ul>
-  <p class="details hide" id="details"></p>
-  <p class="note hide" id="private">هذه الفعالية في نادٍ خاص. اطلب رابط الدعوة من صاحب النادي، ثم سجّل حضورك من التطبيق.</p>
-  <a class="btn primary" id="open" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa">سأحضر: افتح في التطبيق</a>
-  <a class="btn secondary" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa&referrer=utm_source%3Devent_page">حمّل إشراقة يومية</a>
-  <p class="note">يصلك تذكير قبل الموعد بساعة حين تسجّل «سأحضر» من التطبيق.</p>
+  <p class="details hide" id="details" dir="auto"></p>
+  <p class="note hide" id="private" data-en="This event is in a private club. Ask the club owner for the invite link, then confirm you will attend in the app.">هذه الفعالية في نادٍ خاص. اطلب رابط الدعوة من صاحب النادي، ثم سجّل حضورك من التطبيق.</p>
+  <a class="btn primary" id="open" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa" data-en="I will attend: open in the app">سأحضر: افتح في التطبيق</a>
+  <a class="btn secondary" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa&referrer=utm_source%3Devent_page" data-en="Download Ishraqa Daily">حمّل إشراقة يومية</a>
+  <p class="note" data-en="You get a reminder an hour before it starts once you say you will attend in the app.">يصلك تذكير قبل الموعد بساعة حين تسجّل «سأحضر» من التطبيق.</p>
 </main>
 <script>
 (function(){
+  // اللغة: ?lang= من التطبيق، وإلا لغة المتصفح (العربية إن كانت من لغاته)
+  var q=new URLSearchParams(location.search).get('lang'),ls=(navigator.languages||[navigator.language||'']).map(function(x){return String(x).toLowerCase();});
+  var en=q==='en'||(q!=='ar'&&!!ls[0]&&!ls.some(function(x){return x.indexOf('ar')===0;}));
+  if(en){var h=document.documentElement;h.lang='en';h.dir='ltr';document.title='Event · Ishraqa Daily';
+    document.querySelectorAll('[data-en]').forEach(function(e){e.textContent=e.getAttribute('data-en');});}
   var id=(new URLSearchParams(location.search).get('id')||'').toLowerCase();
   if(!/^[0-9a-f-]{36}$/.test(id))return;
   var play='https://play.google.com/store/apps/details?id=com.taeziz.ishraqa&referrer='+encodeURIComponent('utm_source=event_page');
   var target='ishraqa.app/event/?id='+id;
   document.getElementById('open').href='intent://'+target+'#Intent;scheme=https;package=com.taeziz.ishraqa;S.browser_fallback_url='+encodeURIComponent(play)+';end';
-  var kinds={meetup:'📍 لقاء حضوري',guest:'🎙️ ضيف النادي',live:'🔴 جلسة مباشرة'};
+  var kinds=en?{meetup:'📍 In-person meetup',guest:'🎙️ Club guest',live:'🔴 Live session'}:{meetup:'📍 لقاء حضوري',guest:'🎙️ ضيف النادي',live:'🔴 جلسة مباشرة'};
+  var t=en?{app:'Ishraqa Daily',club:'',via:'On ',web:'the internet',event:'📅 Event'}:{app:'إشراقة يومية',club:'نادي ',via:'عبر ',web:'الإنترنت',event:'📅 فعالية'};
+  var platformsEn={meet:'Google Meet',zoom:'Zoom',youtube:'YouTube',facebook:'Facebook',tiktok:'TikTok',x:'X Spaces',clubhouse:'Clubhouse',linkedin:'LinkedIn',whatsapp:'WhatsApp',viber:'Viber',other:'an online platform'};
   var platforms={meet:'Google Meet',zoom:'Zoom',youtube:'يوتيوب',facebook:'فيسبوك',tiktok:'تيك توك',x:'مساحات X',clubhouse:'كلوب هاوس',linkedin:'لينكدإن',whatsapp:'واتساب',viber:'فايبر',other:'منصة على الإنترنت'};
   var days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  function when(iso){var d=new Date(iso),h=d.getHours()%12||12,m=('0'+d.getMinutes()).slice(-2);return days[d.getDay()]+' '+d.getDate()+' '+months[d.getMonth()]+' · '+h+':'+m+' '+(d.getHours()<12?'ص':'م');}
+  function when(iso){if(en)return new Date(iso).toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true});var d=new Date(iso),h=d.getHours()%12||12,m=('0'+d.getMinutes()).slice(-2);return days[d.getDay()]+' '+d.getDate()+' '+months[d.getMonth()]+' · '+h+':'+m+' '+(d.getHours()<12?'ص':'م');}
   var key='sb_publishable_cm8SXt2NPRY5RY7dclZsLw_4ng3Q0TD';
   fetch('https://jytbowsfvuzdnsmhmsly.supabase.co/rest/v1/club_events?id=eq.'+id+'&select=kind,title,details,starts_at,place,platform,clubs(name)',{headers:{apikey:key,Authorization:'Bearer '+key}})
     .then(function(r){return r.json();}).then(function(rows){
       var e=rows&&rows[0];
       if(!e){document.getElementById('private').classList.remove('hide');return;}
-      document.getElementById('kind').textContent=kinds[e.kind]||'📅 فعالية';
+      document.getElementById('kind').textContent=kinds[e.kind]||t.event;
       document.getElementById('title').textContent=e.title;
-      document.title=e.title+' · إشراقة يومية';
-      if(e.clubs&&e.clubs.name)document.getElementById('club').textContent='نادي '+e.clubs.name;
+      document.title=e.title+' · '+t.app;
+      if(e.clubs&&e.clubs.name)document.getElementById('club').textContent=t.club+e.clubs.name;
       document.getElementById('facts').classList.remove('hide');
       document.getElementById('when').textContent='🕗 '+when(e.starts_at);
       var w=document.getElementById('where');
       if(e.place){w.textContent='📍 '+e.place;w.classList.remove('hide');}
-      else if(e.platform){w.textContent='💻 عبر '+(platforms[e.platform]||'الإنترنت');w.classList.remove('hide');}
+      else if(e.platform){w.textContent='💻 '+t.via+((en?platformsEn:platforms)[e.platform]||t.web);w.classList.remove('hide');}
       if(e.details){var d=document.getElementById('details');d.textContent=e.details;d.classList.remove('hide');}
     }).catch(function(){});
 })();
