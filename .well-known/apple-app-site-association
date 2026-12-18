@@ -77,6 +77,42 @@
           {
             "/": "/en/o/*",
             "comment": "opportunities, English"
+          },
+          {
+            "/": "/t/*",
+            "comment": "culture posts"
+          },
+          {
+            "/": "/en/t/*",
+            "comment": "culture posts (en)"
+          },
+          {
+            "/": "/p/*",
+            "comment": "phenomena"
+          },
+          {
+            "/": "/en/p/*",
+            "comment": "phenomena (en)"
+          },
+          {
+            "/": "/team-invite*",
+            "comment": "team invitations"
+          },
+          {
+            "/": "/en/team-invite*",
+            "comment": "team invitations (en)"
+          },
+          {
+            "/": "/en/a/*",
+            "comment": "articles (en)"
+          },
+          {
+            "/": "/en/s/*",
+            "comment": "space invites (en)"
+          },
+          {
+            "/": "/en/community*",
+            "comment": "communities (en)"
           }
         ]
       }

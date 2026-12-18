@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>انضم إلى فريق إشراقة · إشراقة يومية</title>
+<meta name="description" content="افتح الدعوة في التطبيق وسجّل الدخول بحسابك لتقبلها. الدعوة لك وحدك، وتنتهي بعد مدة قصيرة.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2A1B5E">
+<link rel="icon" type="image/png" href="/img/icon-192.png">
+<link rel="alternate" hreflang="en" href="https://ishraqa.app/en/team-invite/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="إشراقة يومية">
+<meta property="og:title" content="انضم إلى فريق إشراقة">
+<meta property="og:description" content="افتح الدعوة في التطبيق وسجّل الدخول بحسابك لتقبلها. الدعوة لك وحدك، وتنتهي بعد مدة قصيرة.">
+<meta property="og:url" content="https://ishraqa.app/team-invite/">
+<meta property="og:image" content="https://ishraqa.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--night:#2A1B5E;--plum:#8E3A8C;--sun:#F07A4A;--ink:#2A1B5E;--muted:#5E5770;--card:#FFFFFF;--line:#EEE7F6}
+@media (prefers-color-scheme:dark){:root{--ink:#F3EEFB;--muted:#B8B0C9;--card:#1E1830;--line:#2E2645}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Cairo,Tahoma,sans-serif;background:linear-gradient(160deg,var(--night) 0%,var(--plum) 60%,var(--sun) 100%);color:var(--ink);line-height:1.8;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card{width:100%;max-width:440px;background:var(--card);border-radius:28px;padding:32px 24px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.cover{width:96px;height:96px;border-radius:26px;margin:0 auto;object-fit:cover;display:block;background:linear-gradient(140deg,var(--night),var(--plum),var(--sun));box-shadow:0 10px 26px rgba(42,27,94,.25)}
+.cover.mark{display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#fff}
+.small{margin:16px 0 0;font-size:14px;color:var(--muted)}
+h1{font-size:26px;line-height:1.5;margin:4px 0 6px;font-weight:800}
+.desc{color:var(--muted);margin:0 0 6px}
+.members{color:var(--muted);font-size:14px;margin:0 0 18px;min-height:1px}
+.btn{display:block;text-decoration:none;font-weight:700;font-size:17px;border-radius:999px;padding:14px 20px;margin-top:10px}
+.primary{background:var(--night);color:#fff}
+.secondary{border:1.5px solid var(--line);color:var(--ink)}
+.stores{margin-top:18px;font-size:13px;color:var(--muted)}
+.stores a{color:var(--ink);margin:0 6px;font-weight:700;text-decoration:none}
+.code{margin-top:14px;font-size:13px;color:var(--muted)}
+.code b{direction:ltr;display:inline-block;letter-spacing:1px;color:var(--ink)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="cover" id="cover" src="/img/icon-192.png" alt="">
+  <p class="small">دعوة للانضمام</p>
+  <h1 id="name">انضم إلى فريق إشراقة</h1>
+  <p class="desc" id="desc">افتح الدعوة في التطبيق وسجّل الدخول بحسابك لتقبلها. الدعوة لك وحدك، وتنتهي بعد مدة قصيرة.</p>
+  <p class="members" id="members"></p>
+  <a class="btn primary" id="open" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa">افتح في التطبيق</a>
+  <a class="btn secondary" id="get" href="https://play.google.com/store/apps/details?id=com.taeziz.ishraqa">حمّل إشراقة يومية</a>
+  
+  <p class="stores" id="stores"></p>
+</main>
+<script>
+(function(){
+var L={"dir": "rtl", "site": "إشراقة يومية", "open": "افتح في التطبيق", "get": "حمّل إشراقة يومية", "other": "متاح أيضًا على", "members1": "عضو واحد", "members2": "عضوان", "membersN": "{n} عضوًا", "s_small": "لديك دعوة إلى مساحة", "s_title": "مساحة على إشراقة يومية", "s_desc": "مساحة لجامعتك أو معهدك أو فريقك: نواديها وفعالياتها وقراؤها في مكان واحد.", "s_code": "إن طُلب منك، رمز الدعوة:", "c_small": "مجتمع على إشراقة يومية", "c_title": "مجتمع القرّاء", "c_desc": "قرّاء مدينتك أو مدرستك: ما يقرؤونه هذا الشهر، ونواديهم وفعالياتهم.", "t_small": "دعوة للانضمام", "t_title": "انضم إلى فريق إشراقة", "t_desc": "افتح الدعوة في التطبيق وسجّل الدخول بحسابك لتقبلها. الدعوة لك وحدك، وتنتهي بعد مدة قصيرة.", "t_missing": "الدعوة غير مكتملة. اطلب من صاحبها إرسال الرابط من جديد."};
+var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+    mac=/Macintosh/.test(ua)&&!ios, win=/Windows NT/.test(ua), android=/Android/.test(ua);
+var store=(ios||mac)?'https://apps.apple.com/app/id6826877682':win?'https://apps.microsoft.com/detail/9nr3bxwzrdxs':'https://play.google.com/store/apps/details?id=com.taeziz.ishraqa';
+function $(i){return document.getElementById(i);}
+function stores(){
+  $('get').href=store;
+  var all=[['Google Play','https://play.google.com/store/apps/details?id=com.taeziz.ishraqa'],['App Store','https://apps.apple.com/app/id6826877682'],['Microsoft Store','https://apps.microsoft.com/detail/9nr3bxwzrdxs']];
+  var s=$('stores'); s.innerHTML=L.other+' ';
+  all.forEach(function(x){ if(x[1]===store)return; var a=document.createElement('a'); a.href=x[1]; a.textContent=x[0]; a.rel='noopener'; s.appendChild(a); });
+}
+function members(n){ return !n?'':n===1?L.members1:n===2?L.members2:L.membersN.replace('{n}',n); }
+function openWith(httpsPath, scheme){
+  // Android: open the app by its verified link, else the store; elsewhere the app scheme
+  if(android){ $('open').href='intent://ishraqa.app'+httpsPath+'#Intent;scheme=https;package=com.taeziz.ishraqa;S.browser_fallback_url='+encodeURIComponent(store)+';end'; }
+  else if(scheme){ $('open').href=scheme; }
+  else { $('open').classList.add('hide'); }
+}
+function api(path){ return fetch('https://jytbowsfvuzdnsmhmsly.supabase.co/rest/v1/'+path,{headers:{apikey:'sb_publishable_cm8SXt2NPRY5RY7dclZsLw_4ng3Q0TD',Authorization:'Bearer sb_publishable_cm8SXt2NPRY5RY7dclZsLw_4ng3Q0TD'}}).then(function(r){return r.ok?r.json():[];}); }
+function cover(url, name){
+  var cv=$('cover');
+  if(url){ var img=document.createElement('img'); img.src=url; img.alt=''; img.className='cover'; cv.replaceWith(img); }
+
+}
+stores();
+
+var tok=(location.hash||'').replace(/^#/,'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,128);
+if(!tok){ $('desc').textContent=L.t_missing; $('open').classList.add('hide'); }
+else { $('open').href='ishraqa://team-invite/'+tok; }
+})();
+</script>
+</body>
+</html>
